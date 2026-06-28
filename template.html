@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Tachiso — Stock Catalogue</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Work+Sans:wght@400;500;600;700&display=swap');
+
+  :root{
+    --bg:#faf6f1;
+    --paper:#ffffff;
+    --ink:#221f1d;
+    --muted:#867d76;
+    --line:#e8e0d6;
+    --copper:#b3674d;
+    --olive:#6b7256;
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0; max-width:100%; overflow-x:hidden;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Work Sans', sans-serif;
+    font-weight:400;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{ color:inherit; }
+
+  /* HERO */
+  .hero{
+    text-align:center;
+    padding:90px 20px 50px;
+    background:linear-gradient(180deg, #f1e7da 0%, var(--bg) 100%);
+  }
+  .hero .eyebrow{
+    letter-spacing:3px;
+    text-transform:uppercase;
+    font-size:12px;
+    color:var(--copper);
+    margin-bottom:18px;
+    font-weight:600;
+  }
+  .hero .brand{
+    font-family:'Cormorant Garamond', serif;
+    font-weight:700;
+    font-size:62px;
+    letter-spacing:6px;
+    margin:0 0 8px;
+  }
+  .hero .since{
+    font-family:'Cormorant Garamond', serif;
+    font-style:italic;
+    font-size:17px;
+    color:var(--olive);
+    margin:0 0 24px;
+  }
+  .hero .rule{
+    width:80px;
+    height:1px;
+    background:var(--copper);
+    margin:20px auto;
+  }
+  .hero p{
+    max-width:540px;
+    margin:0 auto;
+    color:var(--muted);
+    font-size:15px;
+    line-height:1.8;
+  }
+
+  @media(max-width:600px){
+    .hero .brand{ font-size:40px; letter-spacing:3px; }
+  }
+
+  /* SEARCH */
+  .search-wrap{
+    max-width:480px;
+    margin:30px auto 0;
+    position:relative;
+  }
+  .search-wrap input{
+    width:100%;
+    padding:14px 20px;
+    border:1px solid var(--line);
+    border-radius:30px;
+    font-family:'Work Sans', sans-serif;
+    font-size:14px;
+    background:var(--paper);
+    color:var(--ink);
+    outline:none;
+    transition:border-color .25s ease, box-shadow .25s ease;
+  }
+  .search-wrap input:focus{
+    border-color:var(--copper);
+    box-shadow:0 0 0 3px rgba(179,103,77,0.12);
+  }
+  .search-wrap input::placeholder{ color:var(--muted); }
+  .search-wrap #searchCount{
+    display:block;
+    margin-top:8px;
+    font-size:11.5px;
+    color:var(--muted);
+    letter-spacing:.3px;
+  }
+
+  .no-results{
+    text-align:center;
+    padding:60px 20px;
+    color:var(--muted);
+    font-family:'Cormorant Garamond', serif;
+    font-style:italic;
+    font-size:17px;
+  }
+
+  .cat-section.hidden-by-search{ display:none; }
+  .card.hidden-by-search{ display:none; }
+
+  .contact-row{
+    display:flex;
+    justify-content:center;
+    gap:14px;
+    flex-wrap:wrap;
+  }
+  .contact-row a{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    text-decoration:none;
+    font-size:13px;
+    letter-spacing:.5px;
+    padding:11px 22px;
+    border-radius:30px;
+    font-weight:500;
+    transition:transform .2s ease, box-shadow .2s ease;
+  }
+  .contact-row a:hover{ transform:translateY(-2px); }
+  .contact-row .wa{
+    background:#3f5b3a;
+    color:#fff;
+  }
+  .contact-row .mail{
+    background:var(--copper);
+    color:#fff;
+  }
+
+  /* LAYOUT: sticky sidebar + content */
+  .layout{
+    max-width:1320px;
+    margin:0 auto;
+    padding:0 24px 100px;
+    display:grid;
+    grid-template-columns:220px 1fr;
+    gap:40px;
+    align-items:start;
+  }
+
+  .sidebar{
+    position:sticky;
+    top:36px;
+    align-self:start;
+    padding:8px 0;
+  }
+  .sidebar .sidebar-label{
+    font-size:11px;
+    letter-spacing:2px;
+    text-transform:uppercase;
+    color:var(--muted);
+    margin:0 0 16px;
+    font-weight:600;
+  }
+  .sidebar a{
+    display:block;
+    text-decoration:none;
+    color:var(--ink);
+    font-family:'Cormorant Garamond', serif;
+    font-weight:600;
+    font-size:16px;
+    padding:13px 4px;
+    border-bottom:1px solid var(--line);
+    border-left:3px solid transparent;
+    padding-left:14px;
+    transition:color .25s ease, border-color .25s ease;
+  }
+  .sidebar a:hover,
+  .sidebar a.active{
+    color:var(--copper);
+    border-left-color:var(--copper);
+  }
+
+  main{ min-width:0; }
+
+  .cat-section{ padding-top:8px; scroll-margin-top:30px; }
+  .cat-section + .cat-section{ padding-top:64px; }
+  .cat-section h2{
+    font-family:'Cormorant Garamond', serif;
+    font-weight:600;
+    font-size:30px;
+    margin:0 0 4px;
+    border-bottom:1px solid var(--line);
+    padding-bottom:18px;
+  }
+
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(220px, 1fr));
+    gap:24px;
+    margin-top:32px;
+  }
+
+  .card{
+    background:var(--paper);
+    border:1px solid var(--line);
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
+    transition:box-shadow .3s ease, transform .3s ease;
+  }
+  .card:hover{
+    box-shadow:0 20px 40px -20px rgba(34,31,29,0.18);
+    transform:translateY(-3px);
+  }
+  .get-info{
+    display:block;
+    text-align:center;
+    text-decoration:none;
+    color:var(--copper);
+    background:transparent;
+    border-top:1px solid var(--line);
+    margin-top:auto;
+    padding:13px 0 16px;
+    font-size:11px;
+    letter-spacing:1.4px;
+    text-transform:uppercase;
+    font-weight:600;
+    transition:color .25s ease, letter-spacing .25s ease;
+  }
+  .get-info:hover{
+    color:var(--ink);
+    letter-spacing:1.8px;
+  }
+
+  .card .image-wrap{
+    background:#f3ece1;
+    width:100%;
+    height:200px;
+    overflow:hidden;
+    border-bottom:1px solid var(--line);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .card .image-wrap img{
+    width:100%;
+    height:100%;
+    object-fit:contain;
+  }
+  .card .noimg{
+    width:100%;
+    height:100%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:var(--muted);
+    font-size:11px;
+    letter-spacing:1px;
+    text-transform:uppercase;
+    text-align:center;
+    padding:10px;
+    background:repeating-linear-gradient(45deg, #f3ece1, #f3ece1 10px, #ece2d2 10px, #ece2d2 20px);
+  }
+
+  .card .info{
+    padding:16px 16px 0;
+    flex:1;
+    display:flex;
+    flex-direction:column;
+  }
+
+  .card .sku{
+    font-family:'Work Sans', sans-serif;
+    letter-spacing:0.4px;
+    text-transform:uppercase;
+    font-size:12px;
+    line-height:1.3;
+    color:var(--copper);
+    margin:0 0 7px;
+    font-weight:700;
+    min-height:2.6em;
+    display:flex;
+    align-items:flex-start;
+  }
+
+  .card h3{
+    font-family:'Work Sans', sans-serif;
+    font-weight:600;
+    font-size:14px;
+    line-height:1.45;
+    margin:0 0 12px;
+    flex:1;
+    font-variant-numeric:lining-nums;
+  }
+
+  .card .meta-row{
+    border-top:1px solid var(--line);
+    padding-top:10px;
+    font-size:11.5px;
+    color:var(--muted);
+  }
+
+  /* MOBILE NAV TOGGLE + DRAWER */
+  .nav-toggle{
+    display:none;
+    position:sticky;
+    top:0;
+    z-index:30;
+    width:100%;
+    background:var(--paper);
+    border-bottom:1px solid var(--line);
+    padding:13px 20px;
+    align-items:center;
+    gap:10px;
+    font-family:'Cormorant Garamond', serif;
+    font-weight:600;
+    font-size:14px;
+    color:var(--ink);
+    cursor:pointer;
+  }
+  .nav-toggle .bars{
+    width:18px; height:13px;
+    position:relative;
+  }
+  .nav-toggle .bars span{
+    position:absolute;
+    left:0; right:0;
+    height:2px;
+    background:var(--copper);
+    border-radius:2px;
+  }
+  .nav-toggle .bars span:nth-child(1){ top:0; }
+  .nav-toggle .bars span:nth-child(2){ top:5.5px; }
+  .nav-toggle .bars span:nth-child(3){ top:11px; }
+
+  .sidebar-backdrop{
+    display:none;
+    position:fixed;
+    inset:0;
+    background:rgba(34,31,29,0.45);
+    z-index:39;
+  }
+  .sidebar-backdrop.open{ display:block; }
+
+  @media(max-width:860px){
+    .nav-toggle{ display:flex; }
+    .layout{ grid-template-columns:1fr; padding-top:0; }
+
+    .sidebar{
+      position:fixed;
+      top:0;
+      left:-280px;
+      height:100%;
+      width:250px;
+      background:var(--paper);
+      z-index:40;
+      padding:80px 24px 24px;
+      overflow-y:auto;
+      box-shadow:0 0 30px rgba(0,0,0,0.2);
+      transition:left .3s ease;
+    }
+    .sidebar.open{ left:0; }
+    .sidebar .sidebar-label{ display:block; }
+    .sidebar a{
+      font-size:15px;
+    }
+
+    .grid{
+      grid-template-columns:repeat(2, 1fr) !important;
+      gap:14px;
+    }
+    .card .image-wrap{ height:140px; }
+    .card .info{ padding:11px 11px 0; }
+    .card .sku{ font-size:9px; }
+    .card h3{ font-size:12.5px; }
+    .card .meta-row{ font-size:10px; }
+    .get-info{ font-size:9.5px; letter-spacing:1px; padding:10px 0 12px; }
+    .cat-section h2{ font-size:22px; }
+  }
+
+  @media(max-width:420px){
+    .grid{ gap:10px; }
+    .card .image-wrap{ height:115px; }
+  }
+
+  /* ENQUIRY */
+  .enquiry-row{
+    display:grid;
+    grid-template-columns:220px 1fr;
+    max-width:1320px;
+    margin:30px auto 0;
+    padding:0 24px;
+  }
+  .enquiry-row .spacer{ display:block; }
+  .enquiry{
+    max-width:640px;
+    margin:0 auto;
+    text-align:center;
+  }
+
+  @media(max-width:860px){
+    .enquiry-row{ grid-template-columns:1fr; }
+    .enquiry-row .spacer{ display:none; }
+  }
+  .enquiry .eyebrow{
+    letter-spacing:3px;
+    text-transform:uppercase;
+    font-size:12px;
+    color:var(--copper);
+    margin-bottom:16px;
+    font-weight:600;
+  }
+  .enquiry h2{
+    font-family:'Cormorant Garamond', serif;
+    font-weight:600;
+    font-size:32px;
+    margin:0 0 16px;
+  }
+  .enquiry p{
+    color:var(--muted);
+    font-size:15px;
+    line-height:1.85;
+    margin:0 0 30px;
+  }
+
+  /* FOOTER — simple centered column, no overflow risk */
+  footer.full{
+    background:var(--ink);
+    color:#f1e9df;
+    margin-top:90px;
+    padding:44px 20px 0;
+    width:100%;
+  }
+  footer.full .footer-body{
+    width:100%;
+    max-width:500px;
+    margin:0 auto;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:10px;
+    font-size:14px;
+    text-align:center;
+  }
+  footer.full .footer-body a{
+    color:#f1e9df;
+    text-decoration:none;
+    word-break:break-word;
+  }
+  footer.full .footer-body a:hover{
+    color:#fff;
+    text-decoration:underline;
+  }
+  footer.full .footer-address{
+    width:100%;
+    max-width:480px;
+    margin:18px auto 0;
+    padding:0 20px;
+    font-size:12.5px;
+    color:#cba98f;
+    line-height:1.8;
+    text-align:center;
+  }
+  footer.full .footer-bottom{
+    border-top:1px solid rgba(241,233,223,0.15);
+    margin-top:28px;
+    padding:18px;
+    font-size:11px;
+    color:#cba98f;
+    letter-spacing:.5px;
+    text-align:center;
+  }
+</style>
+</head>
+<body>
+
+  <section class="hero">
+    <div class="eyebrow">The Home of Premium Tableware</div>
+    <div class="brand">TACHISO</div>
+    <div class="since">Since 2019</div>
+    <div class="rule"></div>
+    <p>Timeless ceramic and porcelain, set with quiet elegance.</p>
+    <div class="search-wrap">
+      <input type="text" id="productSearch" placeholder="Search by SKU, type, or product name...">
+      <span id="searchCount"></span>
+    </div>
+  </section>
+
+  <div class="nav-toggle" id="navToggle">
+    <span class="bars"><span></span><span></span><span></span></span>
+    Categories
+  </div>
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-label">Categories</div>
+      {{NAV}}
+    </aside>
+    <main>
+      <div id="noResults" class="no-results" style="display:none;">No products match your search.</div>
+      {{SECTIONS}}
+    </main>
+  </div>
+
+  <div class="enquiry-row">
+    <div class="spacer"></div>
+    <section class="enquiry">
+      <div class="eyebrow">Get In Touch</div>
+      <h2>Enquire About Our Collections</h2>
+      <p>For pricing, availability, or bulk orders, reach out to us directly over WhatsApp or email and our team will respond shortly.</p>
+      <div class="contact-row">
+        <a class="wa" href="https://wa.me/919274821565" target="_blank">Message Us on WhatsApp</a>
+        <a class="mail" href="mailto:tachisoindia@gmail.com">Email Us</a>
+      </div>
+    </section>
+  </div>
+
+  <footer class="full">
+    <div class="footer-body">
+      <a href="https://wa.me/919274821565" target="_blank">WhatsApp: +91 92748 21565</a>
+      <a href="mailto:tachisoindia@gmail.com">tachisoindia@gmail.com</a>
+    </div>
+    <div class="footer-address">
+      Vibgyor Future Concept — 4th floor, Sai Bhawan, Opp. New Saibaba Temple, Shahpor, Surat – 395003
+    </div>
+    <div class="footer-bottom">© Tachiso — Since 2019</div>
+  </footer>
+
+  <script>
+    var links = document.querySelectorAll('.sidebar a');
+    var sections = document.querySelectorAll('.cat-section');
+    var observer = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if(entry.isIntersecting){
+          links.forEach(function(l){ l.classList.remove('active'); });
+          var match = document.querySelector('.sidebar a[href="#' + entry.target.id + '"]');
+          if(match) match.classList.add('active');
+        }
+      });
+    }, { rootMargin: '-20% 0px -70% 0px' });
+    sections.forEach(function(s){ observer.observe(s); });
+
+    var searchInput = document.getElementById('productSearch');
+    var searchCount = document.getElementById('searchCount');
+    var noResults = document.getElementById('noResults');
+    var allCards = document.querySelectorAll('.card');
+
+    searchInput.addEventListener('input', function(){
+      var q = searchInput.value.trim().toLowerCase();
+      var visibleTotal = 0;
+
+      sections.forEach(function(sec){
+        var cards = sec.querySelectorAll('.card');
+        var visibleInSection = 0;
+        cards.forEach(function(card){
+          var haystack = card.getAttribute('data-search') || '';
+          var matches = q === '' || haystack.indexOf(q) !== -1;
+          card.classList.toggle('hidden-by-search', !matches);
+          if(matches) visibleInSection++;
+        });
+        sec.classList.toggle('hidden-by-search', visibleInSection === 0);
+        visibleTotal += visibleInSection;
+      });
+
+      noResults.style.display = (q !== '' && visibleTotal === 0) ? 'block' : 'none';
+      searchCount.textContent = q === '' ? '' : (visibleTotal + ' result' + (visibleTotal === 1 ? '' : 's'));
+    });
+
+    var navToggle = document.getElementById('navToggle');
+    var sidebar = document.getElementById('sidebar');
+    var backdrop = document.getElementById('sidebarBackdrop');
+
+    function openDrawer(){
+      sidebar.classList.add('open');
+      backdrop.classList.add('open');
+    }
+    function closeDrawer(){
+      sidebar.classList.remove('open');
+      backdrop.classList.remove('open');
+    }
+    navToggle.addEventListener('click', openDrawer);
+    backdrop.addEventListener('click', closeDrawer);
+    links.forEach(function(l){ l.addEventListener('click', closeDrawer); });
+  </script>
+
+</body>
+</html>
